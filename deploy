@@ -1,0 +1,23 @@
+#!/bin/bash
+
+# 2026 Jan Provaznik (provaznik@optics.upol.cz)
+#
+
+set -e
+
+function execute {
+  grub-mkstandalone \
+    --format x86_64-efi \
+    --modules \
+      'normal fat chain part_gpt search search_fs_uuid' \
+    --install-modules \
+      'normal fat chain part_gpt search search_fs_uuid' \
+    --output "${1}/bootx64.efi" \
+    "/boot/grub/grub.cfg=${2}"
+}
+
+# arg: target root (example /mnt/efi/boot)
+# arg: source file with configuration (adapted to target efi uuid)
+
+execute "${@}"
+

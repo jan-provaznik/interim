@@ -1,0 +1,49 @@
+Motivation
+
+  We have a refurbished HPE DL380 G9. It refuses to boot from
+  drives connected to the internal H240ar storage controller.
+
+Scratching that particular itch
+
+  The hardware comes with the Embedded User Partition, a tiny
+  storage space from which it can reliably boot. Although it is
+  not large enough to comfortably fit a full operating system, it
+  is more than enough for a bootloader that, once the devices are
+  available, forwards the boot process elsewhere.
+
+  It is possible to compile GRUB into a single EFI executable that
+  embeds not only the necessary modules but also the configuration
+  script. The file can be deployed onto the partition and forgotten 
+  about. The one-time configuration only requires the UUID of the 
+  target EFI partition.
+
+Example configuration
+
+  set timeout=0
+  set default=0
+
+  menuentry "@" {
+    search --no-floppy --set=root --fs-uuid UUID
+    chainloader /efi/boot/bootx64.efi
+  }
+
+  Important! Replace UUID with the actual value.
+
+Compiling the bootloader
+  
+  grub-mkstandalone \
+    --format x86_64-efi \
+    --modules \
+      'normal fat chain part_gpt search search_fs_uuid' \
+    --install-modules \
+      'normal fat chain part_gpt search search_fs_uuid' \
+    --output 'bootx64.efi' \
+    '/boot/grub/grub.cfg=example/grub.cfg'
+
+  Produces bootx64.efi which should be places within the
+  intermediate EFI partition under /efi/boot directory.
+
+Convenience wrapper (a bash script)
+
+  sudo ./deploy /mnt/efi/boot example/grub.cfg
+
